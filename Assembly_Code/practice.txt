@@ -1,0 +1,2 @@
+to get better at assembly try to code simple c codes in assembly to understand how its working under the hood
+got to (https://www.geeksforgeeks.org/c/c-programming-examples/) this site and code the c programming questions in assembly
