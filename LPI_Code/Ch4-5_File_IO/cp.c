@@ -4,7 +4,7 @@
     this program is just a basic idea of the actual official cp program
 */
 
-#include <fcntl.h> // required for setting access modes to file access. like providing read, write access
+#include <fcntl.h> // required for setting access modes to file access. like providing read, write access and also provides open()
 #include <sys/stat.h> // required for setting permissions for user, group and others during file access
 #include <unistd.h> // provides write(), read(), close()
 #include <errno.h> // for handling errors 
@@ -14,7 +14,7 @@
 void errorMessage(){
     const char* errMsg = strerror(errno);
     write(STDERR_FILENO, errMsg, strlen(errMsg));
-    write(STDERR_FILENO, "\n", 1);
+    write(STDOUT_FILENO, "\n", 1);
 }
 
 
