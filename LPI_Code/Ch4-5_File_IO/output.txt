@@ -1,4 +1,0 @@
-total 12
-drwxrwxr-x 2 ghost ghost 4096 Dec 24 11:06 Ch4-5_File_IO
-drwxrwxr-x 2 ghost ghost 4096 Dec 24 11:10 binaries
-drwxrwxr-x 2 ghost ghost 4096 Dec 22 19:13 ch1-3_Fundamentals
