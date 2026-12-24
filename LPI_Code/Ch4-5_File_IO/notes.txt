@@ -1,0 +1,6 @@
+# /dev/fd directory
+
+- for each process the kernel provides the special virtual directory /dev/fd
+- this /dev/fd is the symbolic link -> to /proc/self/fd directory
+- this directory contains the particular process's fds(open file descriptors) opened by that particular process 
+- so for example if Process A having PID = 1234 with an fd = 3 would show like -> /proc/1234/fd/3
