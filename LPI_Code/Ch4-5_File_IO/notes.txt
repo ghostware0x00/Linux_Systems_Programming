@@ -3,4 +3,31 @@
 - for each process the kernel provides the special virtual directory /dev/fd
 - this /dev/fd is the symbolic link -> to /proc/self/fd directory
 - this directory contains the particular process's fds(open file descriptors) opened by that particular process 
-- so for example if Process A having PID = 1234 with an fd = 3 would show like -> /proc/1234/fd/3
+
+
+
+## WHAT ARE LINUX DEVICES ??? 
+
+youtube video link -> (https://youtu.be/04F2sH1N7go?si=nJAPY_x_P8QwJP0i)
+
+1. Kernel Modules vs. Device Drivers
+• Modules as the broader category: Any piece of code dynamically added to the Linux kernel is called a kernel module.
+• Drivers as specialized modules: A device driver is a specific type of kernel module designed to translate between the kernel and a piece of hardware (such as a USB drive, printer, mouse, or webcam). Every driver is a module, though not every module is a hardware driver.
+
+2. Device Detection and /dev/ File Creation
+• Hardware handshake and registration: When you plug in a device (like an SD card or USB drive), it announces itself to the kernel, which identifies the hardware type, loads the matching driver, and registers the device internally.
+• Role of udev (udevd/udevadm): Once registered, the kernel notifies the user-space device manager (udev), which dynamically creates a device node (file) inside the /dev/ folder to represent that device.
+
+3. File Operations Interception ("Everything is a File")
+• Mandatory file operations: Every Linux device driver must implement standard file-system callbacks—such as open, read, write, and close.
+• Kernel routing: When a program tries to read from or write to a /dev/ file, it is not reading or writing actual disk blocks; instead, the kernel intercepts the system call and redirects execution straight to the corresponding function inside the driver module.
+
+4. Physical vs. Logical (Virtual) Devices
+• Physical devices: These /dev/ files map directly to real, tangible hardware attached to the machine, such as monitors, keyboards, mice, SD cards, and USB drives.
+• Logical devices: These /dev/ files have no physical hardware behind them; they act as interfaces to pure kernel functionality. The video highlights /dev/urandom as a prime example—reading from it triggers a kernel module to generate random numbers on the fly.
+
+5. Character vs. Block Devices (and the Network Exception)
+• Character devices: Transmit data as an endless, unbuffered stream of individual bytes with no fixed size—such as a keyboard sending keystrokes one after another.
+• Block devices: Transfer data in fixed-size chunks (blocks) and have a defined storage capacity—such as hard disks, USB drives, and SD cards.
+• The Network Interface exception: Network cards do not get device files in /dev/ and cannot be manipulated through standard read/write file operations on a /dev/ node; the kernel handles networking through a separate subsystem (sockets and network interfaces).
+
