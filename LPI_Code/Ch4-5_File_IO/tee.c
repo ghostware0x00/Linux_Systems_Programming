@@ -84,7 +84,7 @@ bool readwrite_piped_data(char* argv){
 
 int main(int argc, char* argv[]){
     if(argc != 2){
-        const char errMsg[] = "[!] Usage: tee <output_filename>\n";
+        const char errMsg[] = "[!] Usage: <command> | ./tee <output_filename>\n";
         write(STDOUT_FILENO, errMsg, sizeof(errMsg)-1);
         return 1;
     }
