@@ -1,0 +1,38 @@
+# Processes
+
+### memory layout of the process
+
+- text segment: contains machine level instructions. This segment is read only so that a bad pointer doesn't change it and also
+                multiple processes might use the same program and making it read-only helps the os make the program sharable.
+
+- initialized data segment: global and static variables that are explicitly initialized.
+- uninititalized data segment: global and static variables that are not explicitly initialized. this segment is also called the bss segment
+- stack: dynamically growing and shrinking segment containing stack frames. A stack frame contains function's local variables 
+- heap: dyncamically allocate memory given at runtime
+
+
+the segment should not be confused with hardware segmentations. this segment is a logical segment in the memory layout of the process.
+
+
+### ABI
+
+- ABI stands for appliction binary interface
+- its a set of rules specifying how a binary executable exchange information with some service(the kernel or library)
+
+
+
+### Virtual Memory Management
+
+- swap area: copies of unused page frames of a program are maintained by swap area.
+
+- page fault: when the kernel gets an unloaded page, it suspends the execution of the process while the page is loaded into RAM from disk.
+
+- PMMU: implementation of virtual memory requires hardware support in the form of a paged memory management unit(PMMU). 
+        PMMU translates each virtual memory address reference into the corresponding physical memory address 
+        and advises the kernel of a page fault.
+
+
+## Environment variables
+
+- In linux environment variables are dynamic KEY=VALUE pair stored in process's memory
+- environment variables provide configuration settings, system paths, and runtime context to the shell and child processes it spawns
