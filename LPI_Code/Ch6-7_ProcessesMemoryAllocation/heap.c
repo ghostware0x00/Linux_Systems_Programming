@@ -24,8 +24,9 @@ int main(){
             • Return Value: Returns a void * pointer to the previous program break on success (which acts as the starting address of your newly allocated block when increasing memory), or (void *) -1 on error.
     */
     
-    void* initial_break = sbrk(0); // getting the intital heap program break
-    printf("Initial Program Break: %p\n", initial_break);
+    void* initial_break; // getting the intital heap program break
+    printf("Initial Program Break: %p\n", sbrk(0)); // printf() secretly calls malloc() cuz the stdout is empty at first so initial program break addr will not be equal to the restored one
+    initial_break = sbrk(0);
     int *arr = (int*)sbrk(sizeof(int)); //allocating 4 bytes
     if(arr == (int*)-1){ // returns -1 when error and also we are typecasting because arr = int* and so we also need to make -1 to int* type
         printf("error code: %d: %s\n", errno, strerror(errno));
