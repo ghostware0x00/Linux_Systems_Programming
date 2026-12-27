@@ -18,29 +18,59 @@
 extern char etext, edata, end; 
 
 
-bool is_pid_valid(char* pid_string){
+pid_t is_pid_valid(char* pid_string){
     char* endptr = NULL;
     long int pid = strtol(pid_string, &endptr, 10); // converts the string to long 
     if(endptr == pid_string || *endptr != '\0' || errno == ERANGE){ // endptr holds the memory address of the first character it couldn't convert
-        return false;
+        return 0;
     }
     if(pid <= 0 || pid > INT_MAX){
-        return false;
+        return 0;
     }
-    return true;
+    return (pid_t)pid;
+}
+
+
+void inspect_memory_maps(pid_t pid, char* target_path){
+    /*
+        memory mappings fields structure
+        +-----------------------------------------------------------------------------------------------------+
+        |       address range       | perms |  offset  |  dev  |  inode  |         pathname (optional)        |
+        +---------------------------+-------+----------+-------+---------+------------------------------------+
+        | 55a8c2e01000-55a8c2e05000 | r-xp  | 00001000 | 08:01 | 1310742 | /usr/bin/sleep                     |
+        +---------------------------+-------+----------+-------+---------+------------------------------------+
+        p = private, x = execute, w = write, r = read
+    */
+    char maps_path[64];
+    snprintf(maps_path, sizeof(maps_path), "/proc/%d/maps", pid); // forms the /proc/PID/maps string
+    FILE *fp = fopen(maps_path, "r");
+    if(fp == NULL){
+        printf("error code %d: %s\n", errno, strerror(errno));
+        exit(EXIT_FAILURE);
+    }
+    char line[512];
+    printf("<------------------ Memory Mappings for PID: %d (%s)\n", pid, target_path);
+    printf("%-16s %-35s %-6s %-10s %s\n-", "SEGMENT_HINT", "ADDRESS_RANGE", "PERMS", "INODE", "PATHNAME");
+    while(fgets(line, sizeof(line), fp) != NULL){ // fgets reads until it hits a newline
+        char addr_range[64], perms[8], offset[16], dev[16], pathname[256];
+        
+    }
 }
 
 
 
 int main(int argc, char* argv[]){
-    if(argc != 2){
-        printf("[!] Usage: ./virMemMap <PID>\n");
-        return 1;
+    if(argc != 3){
+        printf("[!] Usage: ./virMemMap <PID> <binary_path>\n");
+        exit(EXIT_FAILURE);
     }
     char *endptr = NULL;
-    if(!is_pid_valid(argv[1])){
+    pid_t pid = is_pid_valid(argv[1]);
+    if(pid == 0){
         printf("Invalid PID\n");
-        return 2;
+        exit(EXIT_FAILURE);
     }
+    printf("[+] valid PID: %s\n", argv[1]);
+    inspect_memory_maps(pid, argv[2]);
     return 0;
 }
