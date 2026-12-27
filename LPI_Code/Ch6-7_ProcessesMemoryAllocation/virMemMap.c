@@ -22,6 +22,11 @@ pid_t is_pid_valid(char* pid_string){
     char* endptr = NULL;
     long int pid = strtol(pid_string, &endptr, 10); // converts the string to long 
     if(endptr == pid_string || *endptr != '\0' || errno == ERANGE){ // endptr holds the memory address of the first character it couldn't convert
+        /*
+            at the end of the string there will be '\0'  
+            if there isnt there its not a valid string
+            also if endptr = pid_string means then the starting address itself violates the condition i.e. not valid pid_t
+        */
         return 0;
     }
     if(pid <= 0 || pid > INT_MAX){
@@ -49,11 +54,11 @@ void inspect_memory_maps(pid_t pid, char* target_path){
         exit(EXIT_FAILURE);
     }
     char line[512];
-    printf("<------------------ Memory Mappings for PID: %d (%s)\n", pid, target_path);
+    printf("<------------------ Memory Mappings for PID: %d (%s) ------------------>\n", pid, target_path);
     printf("%-16s %-35s %-6s %-10s %s\n-", "SEGMENT_HINT", "ADDRESS_RANGE", "PERMS", "INODE", "PATHNAME");
     while(fgets(line, sizeof(line), fp) != NULL){ // fgets reads until it hits a newline
         char addr_range[64], perms[8], offset[16], dev[16], pathname[256];
-        
+        break;
     }
 }
 
@@ -74,3 +79,9 @@ int main(int argc, char* argv[]){
     inspect_memory_maps(pid, argv[2]);
     return 0;
 }
+
+
+/*
+    TODO: instead of taking binary name ... find the target path of the binary
+    resolve binary path or target.exe path using readlink() to check the /proc/pid/exe
+*/
