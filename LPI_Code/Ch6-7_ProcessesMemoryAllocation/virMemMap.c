@@ -2,13 +2,13 @@
     Process Memory Map Inspector: Write a program that prints the runtime addresses of its own text, data, BSS, heap, and stack segments, then parses /proc/self/maps.
 */
 
-#include <stdio.h>
-#include <limits.h> // for INT_MAX
-#include <sys/types.h> // for pid_t
+#include <stdio.h> // printf(), snprintf() 
 #include <stdlib.h> // for strtol()
-#include <stdbool.h>
-#include <errno.h>
-#include <string.h>
+#include <unistd.h> // for readlink()
+#include <limits.h> // for INT_MAX, PATH_MAX C/POSIX macro constants
+#include <sys/types.h> // for pid_t
+#include <errno.h> // error handling
+#include <string.h> // convert error code to human readable string using strerror()
 
 
 /* 
@@ -36,7 +36,29 @@ pid_t is_pid_valid(char* pid_string){
 }
 
 
-void inspect_memory_maps(pid_t pid, char* target_path){
+void get_binary_path(pid_t pid, char* buff, size_t size){
+    char exe_link[64];
+    /*
+        snprintf() is used for string concatenation and string formatting
+        arg1 => buff to store the data
+        arg2 => size of the buffer
+        arg3 ... argn => data to append + variables
+    */
+    snprintf(exe_link, sizeof(exe_link), "/proc/%d/exe", pid); // proc/<PID>/exe is a kernel maintained symbolic link that points directy to the actual binary executable file running for a given process PID.
+    ssize_t len = readlink(exe_link, buff, size-1); // size - 1 done to reserve space for the null terminator '\0'
+    if(len != -1){
+        exe_link[len] = '\0'; // readlink() doesn't add the null terminator at the end of the string so we need to add it manually
+    }
+    else{
+        // fallback condition incase we couldnt find the target_exe link
+        snprintf(buff, size, "[unknown]");
+    }
+}
+
+
+
+
+void inspect_memory_maps(pid_t pid){
     /*
         memory mappings fields structure
         +-----------------------------------------------------------------------------------------------------+
@@ -46,27 +68,48 @@ void inspect_memory_maps(pid_t pid, char* target_path){
         +---------------------------+-------+----------+-------+---------+------------------------------------+
         p = private, x = execute, w = write, r = read
     */
-    char maps_path[64];
+    char maps_path[64], target_exe[PATH_MAX];
     snprintf(maps_path, sizeof(maps_path), "/proc/%d/maps", pid); // forms the /proc/PID/maps string
+    get_binary_path(pid, target_exe, PATH_MAX);
     FILE *fp = fopen(maps_path, "r");
     if(fp == NULL){
         printf("error code %d: %s\n", errno, strerror(errno));
         exit(EXIT_FAILURE);
     }
     char line[512];
-    printf("<------------------ Memory Mappings for PID: %d (%s) ------------------>\n", pid, target_path);
-    printf("%-16s %-35s %-6s %-10s %s\n-", "SEGMENT_HINT", "ADDRESS_RANGE", "PERMS", "INODE", "PATHNAME");
+    printf("+------------------ Memory Mappings for PID: %d (%s) ------------------+\n", pid, target_exe);
+    printf("%-35s %-6s %-10s %-8s %-10s %s\n", "ADDRESS RANGE", "PERMS", "OFFSET", "DEV", "INODE", "PATHNAME");
+    printf("-----------------------------------------------------------------------------------------\n");
     while(fgets(line, sizeof(line), fp) != NULL){ // fgets reads until it hits a newline
-        char addr_range[64], perms[8], offset[16], dev[16], pathname[256];
-        break;
+        char addr_range[64], perms[8], offset[16], dev[16], pathname[256]="anonymous";
+        /*
+            sscanf() is used to parse formatted data
+            arg1 => char* containing the text you want to parse
+            arg2 => format string
+            arg3 => variables, pointers in the formatted string
+        */
+        unsigned long int inode = 0;
+        int fields = sscanf(line, "%63s %7s %15s %15s %lu %255[^\n]", addr_range, perms, offset, dev, &inode, pathname); // %255[^\n] => tells sscanf() to read 255 characters(including spaces) until newline is hit
+        if(fields < 5){
+            continue;
+        }
+        /*
+            remove trailing whitespaces
+        */
+        char* clear_path = pathname;
+        while(*clear_path == ' '){
+            clear_path++;
+        }
+        printf("%-35s %-6s %-10s %-8s %-10lu %s\n", addr_range, perms, offset, dev, inode, clear_path);
     }
+    fclose(fp);
 }
 
 
 
 int main(int argc, char* argv[]){
-    if(argc != 3){
-        printf("[!] Usage: ./virMemMap <PID> <binary_path>\n");
+    if(argc != 2){
+        printf("[!] Usage: ./virMemMap <PID>\n");
         exit(EXIT_FAILURE);
     }
     char *endptr = NULL;
@@ -76,7 +119,7 @@ int main(int argc, char* argv[]){
         exit(EXIT_FAILURE);
     }
     printf("[+] valid PID: %s\n", argv[1]);
-    inspect_memory_maps(pid, argv[2]);
+    inspect_memory_maps(pid);
     return 0;
 }
 
