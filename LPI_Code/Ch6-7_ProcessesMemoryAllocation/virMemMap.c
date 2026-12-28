@@ -1,5 +1,6 @@
 /*
     Process Memory Map Inspector: Write a program that prints the runtime addresses of its own text, data, BSS, heap, and stack segments, then parses /proc/self/maps.
+    /proc/[pid]/maps displays the currently mapped virtual memory regions (VMAs) and access permissions of a running Linux process
 */
 
 #include <stdio.h> // printf(), snprintf() 
