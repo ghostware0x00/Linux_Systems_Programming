@@ -122,9 +122,3 @@ int main(int argc, char* argv[]){
     inspect_memory_maps(pid);
     return 0;
 }
-
-
-/*
-    TODO: instead of taking binary name ... find the target path of the binary
-    resolve binary path or target.exe path using readlink() to check the /proc/pid/exe
-*/
