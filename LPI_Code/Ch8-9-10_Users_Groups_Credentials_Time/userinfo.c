@@ -4,8 +4,6 @@
 
 #include <pwd.h> // used for getpwnam() and getpwuid()
 #include <stdio.h> // used for printf()
-#include <errno.h> // used for error handling errno()
-#include <string.h> // used for strerror()
 
 
 int main(int argc, char* argv[]){
@@ -36,7 +34,7 @@ int main(int argc, char* argv[]){
         returns a pointer if successful else returns NULL
     */
     if(pwd == NULL){
-        printf("error code: %d: %s\n", errno, strerror(errno));
+        printf("[!] user not found or couldn't retrieve information\n");
         return 2;
     }
     printf("+---------------------------------+\n");
