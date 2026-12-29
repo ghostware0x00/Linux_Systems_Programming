@@ -1,0 +1,9 @@
+## real uid
+
+- the uid of the user who started the process.
+
+## effective uid
+
+- the uid used by the kernel to check for file permissions.
+
+
