@@ -1,9 +1,45 @@
 ## real uid
-
 - the uid of the user who started the process.
 
 ## effective uid
-
 - the uid used by the kernel to check for file permissions.
 
+---
 
+
+
+
+---
+Saved Set-User-ID and Linux UID System Calls Notes
+==================================================
+
+A saved set-user-ID (saved UID) is a backup user ID stored by a running program in Linux or Unix so it can switch back to an earlier privilege level.
+
+Overview of Diagram (Figure 9-1, The Linux Programming Interface)
+------------------------------------------------------------------
+The arrows show which process IDs a system call is allowed to modify, and the labels on the arrows show which existing IDs an unprivileged process can copy from.
+
+
+1. What the Arrows Mean (Targets)
+
+An arrow pointing from a function box at the top to a credential box at the bottom means that function changes that specific credential (assuming you pass a valid ID rather than -1):
+• id(u): Always changes the Effective UID (solid line). It only changes the Real UID and Saved set-user-ID (dashed lines) if the process is privileged (CAP_SETUID / root).
+• seteuid(e): Only changes the Effective UID. It never touches Real UID or Saved set-user-ID.
+• setreuid(r, e): Can change the Real UID and/or Effective UID. It also updates the Saved set-user-ID under specific conditions (such as when the Real UID is changed, or the Effective UID is set to a value different from the previous Real UID).
+• setresuid(r, e, s): Can independently set Real, Effective, and Saved UIDs all at once.
+
+
+2. What the Labels (r, e, s) Mean (Allowed Values for Unprivileged Processes)
+
+• Privileged process (root / CAP_SETUID): Can set the target boxes to any valid user ID number.
+• Unprivileged process: Can only change a target box to match one of its already-existing IDs listed on that arrow:
+  - r = current Real UID
+  - e = current Effective UID
+  - s = current Saved set-user-ID
+
+Example: Looking at the arrow from seteuid(e) to Effective user ID labeled "r, s", an unprivileged process can only set its Effective UID to match its current Real UID (r) or its current Saved set-user-ID (s).
+
+
+3. How This Connects to File-System UID (fsuid)
+
+In Linux, whenever any of these calls modifies the Effective UID, the kernel automatically copies that new Effective UID value into the process's File-System UID (fsuid) as well (unless you explicitly override it later with setfsuid()).
