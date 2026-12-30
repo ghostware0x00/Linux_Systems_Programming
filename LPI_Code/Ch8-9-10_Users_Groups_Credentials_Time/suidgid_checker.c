@@ -45,6 +45,19 @@ void inspect_files(const char* target_dir){
         if(lstat(target_path, &sb) == -1 || !S_ISREG(sb.st_mode)){ // S_ISREG() is used to check whether a file is regular file or not. True means regular file and false means its a directory or symbolic file or something else.
             continue;
         } 
+        /*
+            the st_mode basic structure :-
+            * Bit position:  15..12      11..9         8..6         5..3         2..0
+            *              +---------+-----------+------------+------------+------------+
+            *              |File Type|Special Bit|   Owner    |   Group    |   Others   |
+            *              | (4 bits)|  (3 bits) |  (r w x)   |  (r w x)   |  (r w x)   |
+            *              +---------+-----------+------------+------------+------------+
+            * Example:        1000        100          111          101          101
+            * (/usr/bin/chsh) (Reg File) (SUID)       (rwx)        (r-x)        (r-x)
+            * Octal value:     0100000    04000        0700         0050         0005   = 0104755
+
+            st_mode defines the lower 16 bit structure from (15th bit - 0th bit)
+        */
         if((sb.st_mode & S_ISUID) || (sb.st_mode & S_ISGID)){
             printf("Found: %-20s | Path: %s\n", entry->d_name, target_path);
         }
