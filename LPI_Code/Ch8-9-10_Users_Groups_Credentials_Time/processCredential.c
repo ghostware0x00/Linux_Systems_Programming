@@ -27,8 +27,8 @@ int main(){
         gid_t setfsgid(gid_t fsgid)
         int getgroups(int size, gid_t list[])
     */
-    uid_t ruid, euid, suid, fsuid;
-    gid_t rgid, egid, sgid, fsgid;
+    uid_t ruid, euid, suid;
+    gid_t rgid, egid, sgid;
     gid_t *groupList = NULL;
     if(getresuid(&ruid, &euid, &suid) == -1){ // used to get the current real userid, effective userid, and saved set-user id
         error_message();
