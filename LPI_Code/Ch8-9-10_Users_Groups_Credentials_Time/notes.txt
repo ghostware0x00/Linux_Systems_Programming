@@ -43,3 +43,12 @@ Example: Looking at the arrow from seteuid(e) to Effective user ID labeled "r, s
 3. How This Connects to File-System UID (fsuid)
 
 In Linux, whenever any of these calls modifies the Effective UID, the kernel automatically copies that new Effective UID value into the process's File-System UID (fsuid) as well (unless you explicitly override it later with setfsuid()).
+
+
+
+---
+
+## TIME
+
+- Linux measures time in seconds since the Epoch(its a distinct period of time taken as reference point to measure time).
+- 
