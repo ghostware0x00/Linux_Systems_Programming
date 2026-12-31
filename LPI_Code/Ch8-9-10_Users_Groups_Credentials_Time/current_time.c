@@ -1,6 +1,8 @@
 #include <stdio.h> // for printf()
 #include <stdlib.h> // for exit() and macro constant EXIT_FAILURE
-#include <sys/time.h> // gettimeofday()
+#include <stdint.h> // for uintmax_t
+#include <sys/time.h> // for gettimeofday()
+#include <time.h> // for ctime() localtime()
 #include <errno.h> // for errno
 #include <string.h> // for strerror()
 
@@ -9,6 +11,19 @@ void error_message(){
     printf("error code %d: %s\n", errno, strerror(errno));
     exit(EXIT_FAILURE);
 }
+
+
+void display_timeParts(struct tm **ltPtr){
+    printf("Local date and Time using localtime(): %04d-%02d-%02d:%02d-%02d-%02d\n", 
+        (*ltPtr)->tm_year + 1900, // since epoch time is considered from 1970 ... so 1900 is considered as offset and  adding 1900 makes it the current year 
+        (*ltPtr)->tm_mon + 1, // because month is stored as index from (0 - 11)
+        (*ltPtr)->tm_mday,
+        (*ltPtr)->tm_hour,
+        (*ltPtr)->tm_min,
+        (*ltPtr)->tm_sec
+    );
+}
+
 
 
 
@@ -28,6 +43,60 @@ int main(){
     if(gettimeofday(&tv, NULL) == -1){
         error_message();
     }
-    printf("Current Time in seconds according to(UNIX_EPOCH): %ld\n", (long int)tv.tv_sec);
+    printf("Current Time in seconds according to(UNIX_EPOCH) using getimeofday(): %ju\n", (uintmax_t)tv.tv_sec);
+    /*
+        time() function is used to return the current calendar time in seconds as per the UNIX Eponch
+        arguments required by time() :-
+        <------------------------------>
+        arg1: time_t variable_address
+        RETURNS -1 if failed else RETURNS if successful
+    */
+    time_t now;
+    if(time(&now) == (time_t)-1){
+        error_message();
+    } 
+    printf("Current Time in seconds according to(UNIX_EPOCH) using time(): %ju\n", (uintmax_t)now);
+    /*
+        ctime() function is used to convert the UNIX Epoch time in seconds into a human readable format
+        arguments required by ctime() :-
+        <------------------------------->
+        char ctime(const time_t *timep)
+        RETURNS char* if sucessful pointing to a statically allocated byte string
+        RETURNS NULL if fails
+    */
+    char* readableTime;
+    if((readableTime = ctime(&now)) == NULL){ 
+        error_message();
+    }
+    printf("Current Time in Human Readable Format using ctime(): %s", readableTime); // ctime() automatcally appends a newline so "\n" intentionally not added here
+    /*
+        localtime() converts time_t Epoch into a broken down struct tm
+        arguments required by localtime() :-
+        <----------------------------------->
+        struct tm *localtime(const time_t *timer);
+        arg1 => A required pointer to a time_t
+        RETURNS a pointer to struct tm if successful
+        RETURNS NULL if fails
+    */
+    struct tm *lt = localtime(&now);
+    /*
+        Below is the structure of struc tm :-
+        <------------------------------------>
+        * struct tm {
+        *     int tm_sec;    // Seconds [0, 60] (up to 60 for leap seconds)
+        *     int tm_min;    // Minutes [0, 59]
+        *     int tm_hour;   // Hours since midnight [0, 23]
+        *     int tm_mday;   // Day of the month [1, 31]
+        *     int tm_mon;    // Months since January [0, 11] (add 1 for 1-12)
+        *     int tm_year;   // Years since 1900 (add 1900 for calendar year)
+        *     int tm_wday;   // Days since Sunday [0, 6]
+        *     int tm_yday;   // Days since January 1 [0, 365]
+        *     int tm_isdst;  // Daylight Saving Time flag (>0: yes, 0: no, <0: unknown)
+        * };
+    */
+    if(lt == NULL){
+        error_message();
+    }
+    display_timeParts(&lt);
     return 0;
 }
