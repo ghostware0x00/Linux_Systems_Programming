@@ -113,7 +113,6 @@ int main(int argc, char* argv[]){
         printf("[!] Usage: ./virMemMap <PID>\n");
         exit(EXIT_FAILURE);
     }
-    char *endptr = NULL;
     pid_t pid = is_pid_valid(argv[1]);
     if(pid == 0){
         printf("Invalid PID\n");
