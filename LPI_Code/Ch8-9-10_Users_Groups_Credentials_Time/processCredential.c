@@ -47,8 +47,8 @@ int main(){
     if(getgroups(ngroups, groupList) == -1){
         error_message();
     }
-    // uid_t and gid_t are opaque types and vary from system to system based on their architecture like 32 bit or 64 bit systems so to main consistency and prevent type mismatch, they are typecast to (long) type ... which is signed long 
-    printf("Real User ID: %ju\nEffective User ID: %ju\nSaved User Set ID: %ju\n", (uintmax_t)ruid, (uintmax_t)euid, (long)suid); // uintmax_t is 8 byte max value without sign. %ju => j = length modifier and u = unsigned decimal. this is for uintmax_t
+    // uid_t and gid_t are opaque types and vary from system to system based on their architecture like 32 bit or 64 bit systems so to main consistency and prevent type mismatch, they are typecast to (uintmax_t) type ... which is max size of integer
+    printf("Real User ID: %ju\nEffective User ID: %ju\nSaved User Set ID: %ju\n", (uintmax_t)ruid, (uintmax_t)euid, (uintmax_t)suid); // uintmax_t is 8 byte max value without sign. %ju => j = length modifier and u = unsigned decimal. this is for uintmax_t
     printf("Real Group ID: %ju\nEffective Group ID: %ju\nSaved Group Set ID: %ju\n", (uintmax_t)rgid, (uintmax_t)egid, (uintmax_t)sgid);
     printf("total groups: %d\n", ngroups);
     for(int i=0; i<ngroups; i++){
