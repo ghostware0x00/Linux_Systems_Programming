@@ -1,0 +1,25 @@
+## /proc
+
+- /proc filesystem checks the following stuff :-
+    - how many processes are running on the system and who owns them
+    - what does a process open
+    - what files are currently locked, which processes hold the locks 
+
+
+- to obtain information about a process [cat /proc/<PID>/status]
+    - It contains the following information :-
+        - cmdline => command line arguments taken
+        - cwd => symbolic link to the current working directory
+        - environ => running process's environment key=value pairings
+        - exe => symbolic link to the binary being executed
+        - fd => directory containing opened files by this process 
+        - maps => memory mappings
+        - mounts => mount points for this process
+        - root => symbolic link to root directory
+        - status => process PID, credentials, memory usage, signals
+        - task => contains subdirectory for each thread in process
+
+
+
+
+
