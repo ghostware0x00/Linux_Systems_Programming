@@ -1,7 +1,9 @@
 #include <stdio.h> // for printf()
 #include <stdlib.h> // for exit() and macro constant EXIT_FAILURE
 #include <stdint.h> // for uintmax_t
-#include <sys/time.h> // for gettimeofday()
+#include <sys/time.h> // for gettimeofday() 
+#include <sys/times.h> // for times()
+#include <unistd.h> // for sysconf()
 #include <time.h> // for ctime() localtime()
 #include <errno.h> // for errno
 #include <string.h> // for strerror()
@@ -98,5 +100,35 @@ int main(){
         error_message();
     }
     display_timeParts(&lt);
+    struct tms start_tms, end_tms;
+    /*
+        struct tms {
+            clock_t tms_utime;  // User CPU time of the calling process 
+            clock_t tms_stime;  // System (kernel) CPU time of the calling process 
+            clock_t tms_cutime; // User CPU time of all waited-for terminated children 
+            clock_t tms_cstime; // System CPU time of all waited-for terminated children
+        };
+    */
+    long ticks_per_sec = sysconf(_SC_CLK_TCK); // _SC_CLK_TCK returns the number of kernel clock clicks per second. Its the frequency at which the linux kernel interrupts the cpu to perform certain task.
+    clock_t start_wall, end_wall;
+    /*
+        tines() syscall is used to retrieve the CPU times
+        clock_t times(struct tms *tms);
+        RETURNS -1 if fails else success
+    */
+    if((start_wall = times(&start_tms)) == (clock_t)-1){ // before snapshot
+        error_message();
+    }
+    /* the loop is just to burn cpu time so that we have some time consumed by the user mode otherwise time() value would be in nanoseconds*/
+    for(volatile long i=0; i<50000000000L; i++){}
+    if((end_wall = times(&end_tms)) == (clock_t)-1){ // after snapshot
+        error_message();
+    }
+    /*
+        the start_wall and end_wall is subtracted here because times() does not return how long the program ran, instead it returns a running counter of clock clicks since a certain point. So subtracting that value after the loop ends gives the actual number of clock ticks(A clock tick is a single, fixed-interval "heartbeat" interrupt sent by a hardware timer chip to wake up the Linux kernel so it can track time and manage running programs)
+    */
+    printf("Real Time: %.3f\n", (double)(end_wall - start_wall) / ticks_per_sec);
+    printf("User Time: %.3f\n", (double)(end_tms.tms_utime - start_tms.tms_utime) / ticks_per_sec); // user mode time
+    printf("System Time: %.3f\n", (double)(end_tms.tms_stime - start_tms.tms_stime) / ticks_per_sec); // kernel time
     return 0;
 }

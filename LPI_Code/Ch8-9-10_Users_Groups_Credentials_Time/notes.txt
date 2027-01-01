@@ -51,4 +51,7 @@ In Linux, whenever any of these calls modifies the Effective UID, the kernel aut
 ## TIME
 
 - Linux measures time in seconds since the Epoch(its a distinct period of time taken as reference point to measure time).
-- 
+- Process Time:
+  - User CPU Time: is the amount of time spent executing in user mode. Sometimes referred to as virtual time.
+  - System CPU Time: is the amount of time spent executing in kernel mode. This is time that the kernel spends in executing the system calls or performing other tasks on behalf of the program.
+
