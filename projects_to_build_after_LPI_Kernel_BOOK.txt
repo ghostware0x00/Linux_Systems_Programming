@@ -1,0 +1,62 @@
+## LINUX PROGRAMMING INTERFACE RELATED PROJECTS
+### Resume-Worthy Projects (C + Kernel + NASM Assembly)
+
+To stand out, avoid generic CRUD apps. Build 3 deep, systems-level projects that prove you can bridge user space (LPI), kernel space, and raw CPU instructions (NASM):
+
+Project 1: Linux Process & File Activity Monitor (EDR Telemetry Agent)
+
+• Tech Stack: C (LPI syscalls), eBPF (libbpf) or Netlink sockets, inotify / fanotify.
+• What it does: A lightweight daemon that hooks into kernel process creation (execve), network connections (connect), and sensitive file modifications in real time, streaming structured JSON alerts to a log file or local socket.
+• Why recruiters love it: Directly mirrors how commercial Linux EDR sensors (like Falcon or Defender for Endpoint) work under the hood.
+• LPI & Kernel concepts proven: fork/execve, epoll event loops, /proc filesystem parsing, IPC (Unix domain sockets/Netlink), and kernel-to-userspace telemetry.
+
+Project 2: Loadable Kernel Module (LKM) Rootkit & Integrity Detector
+
+• Tech Stack: Kernel C (linux/module.h, procfs, kallsyms), User-space C scanner.
+• What it does: A defensive kernel module paired with a user-space CLI tool that scans for signs of kernel tampering—such as hidden processes (comparing ps output against direct kernel task list traversal), hidden LKMs, or modified syscall/function pointers.
+• Why recruiters love it: Shows you understand kernel synchronization, memory safety, and security internals without crashing the OS.
+• Kernel concepts proven: Kernel linked lists (list_head), procfs/sysfs interfaces, mutexes/spinlocks, and copy_to_user().
+
+Project 3: Custom User-Space Threading Library & Context Switcher
+
+• Tech Stack: C + x86-64 NASM Assembly (mmap, clone or manual stack switching).
+• What it does: A green-threads (M:N or 1:1 cooperative/preemptive) library written in C where the low-level CPU register saving, stack pointer (RSP) swapping, and instruction pointer (RIP) jumps are written by hand in NASM assembly. Include a custom malloc allocator using mmap/brk to manage thread stacks with guard pages (mprotect).
+• Why recruiters love it: This is the ultimate proof of low-level mastery. Very few freshers can write a working assembly context switch and explain the System V AMD64 ABI calling convention in an interview.
+• C & NASM concepts proven: System V ABI (callee-saved vs. caller-saved registers), virtual memory (mmap, mprotect), stack frames, and signal handling (SIGALRM for preemptive scheduling).
+
+
+
+## KERNEL SYSTEM PROGRAMMING RELATED PROJECTS AFTER COMPLETING THAT BOOK
+### Resume-Worthy Kernel & OS Engineer Projects
+
+To target the roles on your list—particularly in major systems and security engineering hubs like Bengaluru where companies heavily test practical kernel debugging and subsystem mastery—build these three kernel-focused projects after finishing LKP:
+
+Project A: eBPF & LSM Runtime Security Sensor (Targets EDR Agent & OS Security Roles)
+
+• What it does: A real-time security enforcement daemon combining eBPF LSM hooks (Linux Security Modules) and Netfilter to block unauthorized binary executions from /tmp or /dev/shm, detect privilege escalations (commit_creds), and drop suspicious outbound C2 network packets before they leave the NIC.
+• Kernel concepts proven: eBPF (libbpf, CO-RE), LSM hooks (bprm_check_security), Netfilter hooks (nf_register_net_hook), ring buffers (BPF_MAP_TYPE_RINGBUF), and seccomp sandboxing.
+
+Project B: Custom Virtual Block or Network Driver with /sys & ioctl Telemetry (Targets Kernel Developer & Device Driver Roles)
+
+• What it does: A Loadable Kernel Module implementing a RAM-backed virtual block device (blk-mq) or virtual network interface (net_device) that supports custom ioctl commands for fault injection (simulating packet drops or disk latency) and exposes live throughput/error metrics via sysfs and debugfs.
+• Kernel concepts proven: Multi-queue block layer (blk-mq) or sk_buff network stack internals, hardware/software interrupts (tasklets/workqueues), spinlocks, sysfs attributes, and ftrace/perf profiling.
+
+Project C: Minimalist Type-2 Hypervisor using the Linux KVM API (Targets Virtualization & Core OS Engineer Roles)
+
+• What it does: A lightweight C + NASM hypervisor built from scratch using /dev/kvm ioctl calls that allocates guest physical memory (mmap), configures x86-64 page tables and control registers (CR0, CR3, CR4), loads a tiny flat binary guest kernel, and handles VM exits (I/O port traps and hypercalls).
+• Kernel & CPU concepts proven: KVM subsystem internals, x86-64 Extended Page Tables (EPT) / paging, CPU privilege rings, VMX transitions (VM-Entry / VM-Exit), and low-level NASM guest payloads.
+
+
+
+1. Role Readiness Breakdown
+
+
+OS Engineer Role			Readiness After LPI + LKP (2nd Ed.)									What Hiring Managers Still Look For
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Linux Systems / OS Engineer		100% Ready. LPI directly covers daemons, systemd integration, IPC, epoll, and low-level C tooling.	Strong debugging skills (gdb, strace, perf) and clean, memory-safe C.
+Linux EDR / Endpoint Agent Engineer	90% Ready. LPI + LKP cover syscalls, /proc, kernel hooks, and netlink.					Hands-on eBPF (libbpf) and Linux Security Modules (LSM) experience.
+Kernel & OS Security Engineer		85% Ready. You will understand kernel memory, credentials (cred), procfs, and rootkit mechanics.	Practical knowledge of kernel hardening (KASLR, SMEP/SMAP, seccomp).
+Linux Kernel / Device Driver Engineer	80% Ready. LKP teaches character drivers, kernel synchronization (mutex, spinlock), and memory allocation (kmalloc).	DMA, interrupts (IRQ), Device Trees, and submitting even a small cleanup patch to the mainline Linux kernel.
+Embedded Linux Engineer			50% Ready. Kernel and user-space C apply directly, but embedded workflows differ.	Cross-compilation, U-Boot, Device Trees (DTS), and Yocto / Buildroot.
+Virtualization / Hypervisor Engineer	40% Ready. Understanding kernel memory and CPU rings helps, but hypervisors are a distinct layer.	Hands-on KVM API (ioctl(/dev/kvm)), QEMU internals, and Intel VT-x / AMD-V concepts.
+
