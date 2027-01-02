@@ -19,7 +19,15 @@
         - status => process PID, credentials, memory usage, signals
         - task => contains subdirectory for each thread in process
 
+---
 
+## Kernel Buffering of File I/O: The Buffer Cache
 
+- when we perform write() syscall the system copies data from the buff in user space and writes into the kernel space buffer cache before accessing the disk
 
+- during input or reading of data, kernel reads data from the disk and stores it in kernel buffer. During read() syscall, the data is fetched from this buffer until it is exhausted and then kernel reads the next segment of the file and stores it in kernel buffer and process repeats.
+
+---
+
+## File Systems
 
